@@ -42,7 +42,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         </div>
 
         {/* 1. SCROLLABLE MIDDLE SECTION */}
-        <div className="flex-1 overflow-y-auto min-h-0">
+        <div className="flex-1 overflow-y-auto min-h-0 custom-scrollbar">
           {/* Project Context Header */}
           <div className="p-4 flex items-center gap-3 hover:bg-neutral-100 cursor-pointer transition-colors group">
             <div className="w-8 h-8 bg-gradient-to-tr from-blue-400 to-cyan-300 rounded-[3px] flex items-center justify-center shrink-0">

@@ -629,8 +629,8 @@ export const TASKS_DATA = [
     "reporter": { "name": "Ritesh Kumar", "avatar": "RK" }
   }];
 
-export const optionStatus = ['In-progress', 'Done', 'To-Do'];
-export const optionPriority = ['Medium', 'Low', 'High'];
+export const statusOptions = ["TODO", "IN PROGRESS", "In REVIEW","DONE"];
+export  const priorityOptions = ["lowest", "low", "medium", "high", "highest"];
 
 // 2. DEFAULT EXPORT: Recommended when you have one main thing to export from the file.
 // A file can only have one default export.

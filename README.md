@@ -1,4 +1,4 @@
-**🚀 Task Forge: A Jira-Inspired Frontend Task Management Application**
+# **🚀 Task Forge: A Jira-Inspired Frontend Task Management Application**
 
 ## **🌟 Project Overview**
 
@@ -6,109 +6,93 @@
 
 The primary goal of this project is to demonstrate proficiency in:
 
-* **Component-Based Architecture:** Implementing a clear, reusable component hierarchy using Container/Presentational patterns.  
-* **State Management:** Strategic use of React Context for global state and local state for UI concerns.  
-* **Data Simulation:** Mimicking real-world asynchronous API calls and data integration on the frontend.  
-* **Modern Styling:** Utilizing **Tailwind CSS** for rapid and utility-first styling.  
+* **Component-Based Architecture:** Implementing a clear, reusable component hierarchy using Container/Presentational patterns.
+* **State Management:** Strategic use of React Context for global state and local state for UI concerns.
+* **Data Simulation:** Mimicking real-world asynchronous API calls and data integration on the frontend.
+* **Modern Styling:** Utilizing **Tailwind CSS** for rapid and utility-first styling.
 * **Enterprise Features:** Implementing data visualization (charts) and advanced task interactions (Drag-and-Drop).
 
-## ---
+---
 
-**🛠️ Technical Stack**
+## **✅ Current Project Status (Dec 2025)**
 
-* **Framework:** React (Functional Components and Hooks)  
-* **Styling:** Tailwind CSS  
-* **State Management:** React Context API (with useReducer for potential future scale)  
-* **Routing:** React Router 
-* **Data Visualization:** *TBD (e.g., Recharts or Chart.js)*  
-* **Core Feature Library:** *TBD (e.g., react-beautiful-dnd for Kanban)*
+The application core is **fully functional**. Users can currently:
 
-## ---
+* View tasks in a spreadsheet-style **List View**.
+* Visualize workflows on a **Kanban Board**.
+* **Drag and Drop** tasks between Kanban columns to update status.
+* **Create and Edit** tasks via a modal (CRUD operations).
+* Experience simulated data loading states (spinners).
 
-**🧱 Architectural Design**
+---
 
-### **1\. Data Model & Mock Structure**
+## **🛠️ Technical Stack**
+
+* **Framework:** React (Functional Components and Hooks)
+* **Styling:** Tailwind CSS
+* **State Management:** React Context API 
+* **Routing:** React Router DOM
+* **Drag & Drop:** dnd-kit
+* **Data Visualization:** *TBD (Coming in Phase 4)*
+
+---
+
+## **🧱 Architectural Design**
+
+### **1. Data Model & Mock Structure**
 
 The application uses flat JSON structures to manage project entities. Data relationships are maintained using simple ID references.
 
-#### **Core Entities**
+**Core Entities:**
 
-| Entity | Description | Key Attributes |
-| :---- | :---- | :---- |
-| **Project** | High-level container for tasks. | id, name, status, targetDate |
-| **Task** | The primary work unit. | id, projectId, title, status (TODO, DONE, etc.), priorityId, estimatedHours |
-| **Priority** | Lookup table for consistent styling and sorting. | id, name, color |
+* **Project:** High-level container for tasks (`id`, `name`, `status`, `targetDate`).
+* **Task:** The primary work unit (`id`, `projectId`, `title`, `status`, `priorityId`, `estimatedHours`).
+* **Priority:** Lookup table for styling (`id`, `name`, `color`).
 
-#### **Example Task Structure (Excerpt)**
+### **2. Component Hierarchy**
 
-JSON
+The application follows a modular structure:
 
-\[  
-  {  
-    "id": "TASK-1001",  
-    "projectId": "PRJ-1",  
-    "title": "Create Mock Data Structures",  
-    "status": "DONE",  
-    "priorityId": 1,   
-    "type": "Story",  
-    "estimatedHours": 8,  
-    "loggedHours": 6  
-  }  
-\]
+| Component Group | Examples | Responsibility |
+| --- | --- | --- |
+| **Root/Context** | `TaskForgeApp`, `TaskForgeContext` | Global state initialization and data loading. |
+| **Layout** | `AppLayout`, `Sidebar`, `Header` | Primary navigation and persistent UI. |
+| **Containers** | `DashboardPage`, `KanbanBoardPage` | Fetching global state, filtering, and handling business logic. |
+| **Presentational** | `TaskCard`, `TaskListTable` | Pure UI rendering based on props. |
 
-### **2\. Component Hierarchy & Logic**
+### **3. State Management Strategy**
 
-The application follows a modular structure where container components manage data and state, and presentational components focus purely on rendering UI elements.
+* **Global State:** React Context API (Projects, Tasks, Loading States).
+* **Local State:** `useState` (Modals, Form Inputs, Sidebar toggles).
+* **Derived State:** `useMemo` (Filtered/Sorted lists).
 
 ---
 
-| Component Group | Examples | Responsibility |
-| :---- | :---- | :---- |
-| **Root/Context** | TaskForgeApp, TaskForgeContext | Global state initialization, data loading, and API simulation. |
-| **Layout** | AppLayout, Sidebar, Header | Handling primary navigation and persistent UI elements. |
-| **Containers (Pages)** | DashboardPage, KanbanBoardPage | Fetching/filtering global state, managing view-specific state (sorting, filtering), and passing props to presenters. |
-| **Presentational** | TaskCard, TaskListTable, StatsCard | Receiving props and rendering UI. No internal business logic or state beyond basic UI handlers (e.g., onClick). |
+## **🗺️ Implementation Plan & Progress**
 
-### **3\. State Management Strategy**
+The project is segmented into four phases.
+**Current Status: Phase 3 Completed.**
 
-We employ a focused hybrid approach to maximize performance and simplify data flow:
+### **Phase 1: Foundation and Static UI**
 
-| State Type | Data | Strategy |
-| :---- | :---- | :---- |
-| **Global State** | projects, tasks, currentProjectId, isLoading | **React Context API** (Centralized data store). |
-| **Local State** | isSidebarOpen, isTaskModalOpen, formInputValues | **useState Hook** (UI-specific state contained within the component). |
-| **Derived State** | Sorted/filtered task lists, aggregate metrics (e.g., done task count) | **useMemo Hook** (Calculated based on global state, cached for performance). |
-
-## ---
-
-**🗺️ Implementation Plan (Step-by-Step)**
-
-The project is segmented into four phases, ensuring a stable foundation before tackling complex features.
-
-### **Phase 1: Foundation and Static UI (Routes: /dashboard, /kanban, /list)**
-
-1. Set up React project and configure Tailwind CSS.[Done]
-2. Implement static AppLayout, Sidebar, and Header. [Done]
-3. Define and implement React Router for the three primary project views.[Done]
+* [x] 1. Set up React project and configure Tailwind CSS.
+* [x] 2. Implement static AppLayout, Sidebar, and Header.
+* [x] 3. Define and implement React Router for the three primary project views (`/dashboard`, `/kanban`, `/list`).
 
 ### **Phase 2: Data Integration and Simulation**
 
-4. Create the **TaskForgeContext** for global state.  
-5. Develop the **mockApiService.js** with functions (e.g., fetchTasks()) that include a **setTimeout delay** to simulate network latency and loading states.  
-6. Implement global data loading and state population within TaskForgeApp, showing a loading spinner based on isLoading state.
+* [x] 4. Create the `TaskForgeContext` for global state.
+* [x] 5. Develop `mockApiService.js` with `setTimeout` delays to simulate network latency.
+* [x] 6. Implement global data loading and state population (Loading Spinners integrated).
 
 ### **Phase 3: Core Views and Interactions**
 
-7. **TaskListTablePage:** Implement the TaskListTable component with basic client-side sorting functionality.  
-8. **KanbanBoardPage:** Implement KanbanColumn and TaskCard. Integrate the **Drag-and-Drop library** to enable status changes via column drops (Core Feature).  
-9. **Task Management (CRUD):** Build the reusable **TaskModal** component and implement logic to update tasks in the global state, simulating a **PUT/POST** request via the mock API.
+* [x] 7. **TaskListTablePage:** Implement `TaskListTable` component with list rendering.
+* [x] 8. **KanbanBoardPage:** Implement `KanbanColumn`, `TaskCard`, and **Drag-and-Drop** logic for status updates.
+* [x] 9. **Task Management (CRUD):** Build `TaskModal` to Add/Edit tasks and update global state.
 
-### **Phase 4: Pro Features and Polish**
+### **Phase 4: Pro Features and Polish (Next Steps)**
 
-10. **DashboardPage:** Implement StatsCard components to display key project metrics (Task Totals, Completion Rate).  
-11. **Data Visualization:** Integrate a charting library and implement the **BurnDownChart** component to visualize sprint/project progress over time (Enterprise Feature).  
-12. **Future Scope:** Build the initial layout for the **Timeline/Gantt Chart view** to showcase future development direction.
-
----
-
-Would you like to focus on the **Kanban Board** implementation next? We can define the specific drag-and-drop logic and state handling required for that feature.
+* [ ] 10. **DashboardPage:** Implement `StatsCard` components to display key project metrics (Task Totals, Completion Rate).
+* [ ] 11. **Data Visualization:** Integrate a charting library (e.g., Recharts) and implement the `BurnDownChart`.
+* [ ] 12. **Future Scope:** Build the initial layout for the Timeline/Gantt Chart view.

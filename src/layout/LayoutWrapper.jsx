@@ -17,13 +17,13 @@ const LayoutWrapper = () => {
         <div className="h-screen w-screen flex flex-col overflow-hidden font-sans">
           <TopNavbar onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)} />
 
-          <div className="flex flex-1 overflow-hidden relative">
+          <div className="flex flex-1 overflow-hidden relative custom-scrollbar">
             <Sidebar
               isOpen={isSidebarOpen}
               onClose={() => setIsSidebarOpen(false)}
             />
 
-            <main className="flex-1 overflow-y-auto bg-bg-secondary relative transition-colors duration-200 w-full">
+            <main className="flex-1 overflow-y-auto bg-bg-secondary relative transition-colors duration-200 w-full custom-scrollbar">
               <BreadCrumbs />
               <Outlet />
               <Toaster position="top-right" />

@@ -14,11 +14,11 @@ import {
   Paperclip,
   MessageSquare,
 } from "lucide-react";
+import { statusOptions,priorityOptions } from "../data";
 
 export const CommonTaskModal = () => {
   const { isOpen, modalData, closeModal } = useCustomGlobalModal();
   const [isStatusOpen, setIsStatusOpen] = useState(false); // Add this
-  const statusOptions = ["TODO", "IN PROGRESS", "DONE"];
   const {saveTask} = useTasks();
   const [isAddingLabel, setIsAddingLabel] = useState(false);
 const [newLabelText, setNewLabelText] = useState("");
@@ -55,7 +55,7 @@ const handleRemoveLabel = (labelToRemove) => {
   });
 
   const [isPriorityOpen, setIsPriorityOpen] = useState(false);
-  const priorityOptions = ["lowest", "low", "medium", "high", "highest"];
+ 
 
   // Helper to color the flag icon based on priority
   const getPriorityColor = (p) => {
@@ -130,7 +130,7 @@ const handleRemoveLabel = (labelToRemove) => {
         created: new Date().toLocaleDateString(),
       }
       return curr = {...curr, comments: curr.comments +1, commentsList:[...curr.commentsList, comment]}});
-    setNewComment((currComment) => currComment = '');
+    setNewComment('');
   }
 
   function handleSubmit(){
@@ -258,9 +258,14 @@ const handleRemoveLabel = (labelToRemove) => {
                           <div className="text-xs text-text-muted font-medium">
                             Pro tip: press enter to comment.
                           </div>
-                          <button onClick={handleAddComments} className="px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent-dark rounded transition-colors">
+                          <div className="flex items-center gap-2">
+                            <div className={`text-xs font-medium ${newComment.length > 50 ? 'text-red-400' : 'text-text-muted'}`} >
+                            Count: {newComment.length}/50
+                          </div>
+                          <button disabled={!newComment || newComment.length > 50} onClick={handleAddComments} className="px-3 py-1.5 text-xs font-medium text-white bg-accent hover:bg-accent-dark rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                             Save
                           </button>
+                          </div>
                         </div>
                       </div>
                     </div>
