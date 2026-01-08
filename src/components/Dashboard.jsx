@@ -22,46 +22,9 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import {useTasks} from './TaskListContext'
+import { useEffect, useState } from "react";
 
-// --- MOCK DATA ---
-const statusData = [
-  { name: "In Progress", value: 6, color: "#A855F7" }, // Purple
-  { name: "In Review", value: 1, color: "#3B82F6" }, // Blue
-  { name: "To Do", value: 1, color: "#16ccc9ff" }, // Green (matching screenshot 1)
-  { name: "Done", value: 10, color: "#47cc16ff" },
-];
-
-const priorityData = [
-  { name: "Highest", value: 1 },
-  { name: "High", value: 0 },
-  { name: "Medium", value: 1 },
-  { name: "Low", value: 0 },
-  { name: "Lowest", value: 0 },
-  { name: "None", value: 6 },
-];
-
-const typesData = [
-  { label: "Task", icon: CheckSquare, color: "#3B82F6", value: 50 },
-  { label: "Epic", icon: Zap, color: "#A855F7", value: 25 },
-  { label: "Story", icon: Bookmark, color: "#22C55E", value: 25 },
-  { label: "Subtask", icon: Layers, color: "#94A3B8", value: 0 },
-];
-
-const workloadData = [
-  { assignee: "Unassigned", value: 100, count: 8, total: 8 },
-];
-
-const epicProgressData = [
-  {
-    id: "PRJ-1",
-    name: "Task Forge Development",
-    done: 20,
-    inProgress: 40,
-    todo: 40,
-  },
-];
-
-// --- SUB-COMPONENTS ---
 
 // 1. Metric Card (Top Row)
 const MetricCard = ({ label, value, icon: Icon, subtext }) => (
@@ -149,6 +112,100 @@ const ProgressBarRow = ({
 
 // --- MAIN DASHBOARD VIEW ---
 const SummaryDashboard = () => {
+  const {tasks} = useTasks();
+
+  const totalTasks = tasks.length
+  const completeTasks = tasks.filter((task) => task.status === 'DONE').length
+  const [recentCount, setRecentCount] = useState(0); 
+  const [nextDuesCount, setNextDueCount] = useState(0);
+  const statusData = [
+  { name: "In Progress", value: ReturnTasksCount('status', 'IN PROGRESS') , color: "#A855F7" }, // Purple
+  { name: "In Review", value:  ReturnTasksCount('status','IN REVIEW'), color: "#3B82F6" }, // Blue
+  { name: "To Do", value:  ReturnTasksCount('status','TODO'), color: "#16ccc9ff" }, // Green (matching screenshot 1)
+  { name: "Done", value:  ReturnTasksCount('status','DONE'), color: "#47cc16ff" },
+];
+
+const priorityData = [
+  { name: "Highest", value: ReturnTasksCount('priority', 'highest') },
+  { name: "High", value: ReturnTasksCount('priority', 'high') },
+  { name: "Medium", value: ReturnTasksCount('priority', 'medium') },
+  { name: "Low", value: ReturnTasksCount('priority', 'low') },
+  { name: "Lowest", value: ReturnTasksCount('priority', 'lowest') },
+  { name: "None", value: ReturnTasksCount('priority', '') },
+];
+function ReturnTasksCount(key,countFrom){
+  return tasks.filter((task) => task[key] === countFrom).length
+
+}
+
+const workloadData = [
+  { assignee: "Unassigned", value: 100, count: 8, total: 8 },
+];
+
+const getPercentage = (count) => {
+  if (totalTasks === 0) return 0; 
+  return Math.round((count / totalTasks) * 100); // rounds to nearest whole number
+};
+
+const epicProgressData = [
+  {
+    id: "PRJ-1",
+    name: "Task Forge Development",
+    done: getPercentage(ReturnTasksCount('status', 'DONE')),
+    inProgress: getPercentage(ReturnTasksCount('status', 'IN PROGRESS')),
+    inReview: getPercentage(ReturnTasksCount('status', 'IN REVIEW')),
+    todo: getPercentage(ReturnTasksCount('status', 'TODO')),
+  },
+];
+
+const calcRecentTasks = () => {
+  // Safety check: if tasks haven't loaded yet, stop.
+  if (!tasks) return;
+
+  const todayDate = new Date();
+  const sevenDayAgo = new Date();
+  sevenDayAgo.setDate(todayDate.getDate() - 7);
+
+  const filterArray = tasks.filter((task) => {
+    // specific check to ensure date exists
+    if (!task?.created) return false; 
+    
+    const taskDate = new Date(task.created);
+    console.log(taskDate)
+    return taskDate <= todayDate && taskDate > sevenDayAgo ;
+  });
+
+  console.log("Filtered Tasks:", filterArray); // Check console to verify
+  
+  // 2. Update the state
+  setRecentCount(filterArray.length);
+}
+
+const recentDueTask = () => {
+  // Safety check: if tasks haven't loaded yet, stop.
+  if (!tasks) return;
+
+  const todayDate = new Date();
+  const sevenDayLater = new Date();
+  sevenDayLater.setDate(todayDate.getDate() + 7);
+
+  const filterArray = tasks.filter((task) => {
+    // specific check to ensure date exists
+    if (!task?.dueDate) return false; 
+    
+    const taskDate = new Date(task.dueDate);
+    return taskDate >= todayDate && taskDate < sevenDayLater ;
+  });
+
+  console.log("Filtered Tasks:", filterArray); // Check console to verify
+  
+  // 2. Update the state
+  setNextDueCount(filterArray.length);
+}
+
+// 3. Add 'tasks' to dependency array so it re-runs when data arrives
+useEffect(calcRecentTasks, [tasks]);
+useEffect(recentDueTask, [tasks]);
   return (
     <div className="p-8 max-w-[1600px] mx-auto space-y-6">
       {/* 1. FILTER HEADER */}
@@ -163,7 +220,7 @@ const SummaryDashboard = () => {
         {/* 1. Total Scope */}
         <MetricCard
           label="Total Tasks"
-          value="24"
+          value={totalTasks}
           icon={Layers} // Represents the full stack/layer of work
           subtext="active in project"
         />
@@ -171,7 +228,7 @@ const SummaryDashboard = () => {
         {/* 2. Throughput / Velocity */}
         <MetricCard
           label="Completed"
-          value="12"
+          value={completeTasks}
           icon={CheckCircle2} // Represents success/done
           subtext="finished last 7 days"
           trend="+12%"
@@ -180,7 +237,7 @@ const SummaryDashboard = () => {
         {/* 3. Inflow */}
         <MetricCard
           label="New Items"
-          value="8"
+          value={recentCount}
           icon={PlusSquare} // Represents addition
           subtext="added last 7 days"
         />
@@ -188,7 +245,7 @@ const SummaryDashboard = () => {
         {/* 4. Urgency */}
         <MetricCard
           label="Due Soon"
-          value="3"
+          value={nextDuesCount}
           icon={Clock} // Clock represents urgency better than Calendar
           subtext="due next 7 days"
         />
@@ -225,7 +282,7 @@ const SummaryDashboard = () => {
               </ResponsiveContainer>
               {/* Center Text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-3xl font-bold text-text-primary">8</span>
+                <span className="text-3xl font-bold text-text-primary">{totalTasks}</span>
                 <span className="text-[10px] text-text-secondary uppercase">
                   Total work items
                 </span>
@@ -255,7 +312,9 @@ const SummaryDashboard = () => {
           </div>
         </DashboardCard>
 
-        {/* ACTIVITY (Empty State) */}
+        
+
+        {/* Critical Tasks */}
         <DashboardCard
           title="Critical Tasks"
           subtitle=""
@@ -279,11 +338,13 @@ const SummaryDashboard = () => {
             </p>
           </div>
         </DashboardCard>
+
+        
       </div>
 
       {/* 4. ROW 2: PRIORITY & TYPES */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* PRIORITY BREAKDOWN */}
+         {/* PRIORITY BREAKDOWN */}
         <DashboardCard
           title="Priority breakdown"
           subtitle="Get a holistic view of how work is being prioritized."
@@ -319,54 +380,8 @@ const SummaryDashboard = () => {
             </ResponsiveContainer>
           </div>
         </DashboardCard>
-
-        {/* TYPES OF WORK */}
-        <DashboardCard
-          title="Types of work"
-          subtitle="Get a breakdown of work items by their types."
-          linkText="View all items"
-        >
-          <div className="mt-4 space-y-6">
-            {typesData.map((type, idx) => (
-              <div
-                key={idx}
-                className="grid grid-cols-[100px_1fr] gap-4 items-center"
-              >
-                <div className="flex items-center gap-2 text-text-primary text-sm font-medium">
-                  {/* Checkbox Icon for Task, Bolt for Epic, etc. */}
-                  <type.icon
-                    size={16}
-                    color={type.color}
-                    className="shrink-0"
-                  />
-                  {type.label}
-                </div>
-                <div className="w-full bg-neutral-100 h-8 rounded-[3px] overflow-hidden relative">
-                  {type.value > 0 && (
-                    <div
-                      className="h-full flex items-center px-2 text-xs font-medium text-text-primary/80"
-                      style={{
-                        width: `${type.value}%`,
-                        backgroundColor: "var(--text-secondary)",
-                        opacity: 0.3,
-                      }}
-                    >
-                      {/* Usually text goes here, just simplified visuals for now */}
-                    </div>
-                  )}
-                  <span className="absolute inset-y-0 left-2 flex items-center text-xs font-semibold text-text-primary z-10">
-                    {type.value > 0 ? `${type.value}%` : ""}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </DashboardCard>
-      </div>
-
-      {/* 5. ROW 3: WORKLOAD & EPIC PROGRESS */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* TEAM WORKLOAD */}
+        <div>
+          {/* TEAM WORKLOAD */}
         <DashboardCard
           title="Team workload"
           subtitle="Monitor the capacity of your team."
@@ -419,6 +434,7 @@ const SummaryDashboard = () => {
           <div className="flex gap-4 mt-2 mb-4">
             {[
               { l: "Done", c: "bg-success-500" },
+              { l: "In Review", c: "bg-secondary-500" },
               { l: "In progress", c: "bg-brand" },
               { l: "To do", c: "bg-text-secondary" },
             ].map((item) => (
@@ -457,6 +473,14 @@ const SummaryDashboard = () => {
                       {epic.inProgress > 15 && `${epic.inProgress}%`}
                     </div>
                   )}
+                  {epic.inReview > 0 && (
+                    <div
+                      className="bg-brand h-full flex items-center justify-center text-[10px] text-white font-bold"
+                      style={{ width: `${epic.inReview}%` }}
+                    >
+                      {epic.inReview > 15 && `${epic.inReview}%`}
+                    </div>
+                  )}
                   {epic.todo > 0 && (
                     <div
                       className="bg-text-secondary opacity-60 h-full flex items-center justify-center text-[10px] text-white font-bold"
@@ -470,6 +494,53 @@ const SummaryDashboard = () => {
             ))}
           </div>
         </DashboardCard>
+        </div>
+
+        {/* TYPES OF WORK */}
+        {/* <DashboardCard
+          title="Types of work"
+          subtitle="Get a breakdown of work items by their types."
+          linkText="View all items"
+        >
+          <div className="mt-4 space-y-6">
+            {typesData.map((type, idx) => (
+              <div
+                key={idx}
+                className="grid grid-cols-[100px_1fr] gap-4 items-center"
+              >
+                <div className="flex items-center gap-2 text-text-primary text-sm font-medium">
+                  <type.icon
+                    size={16}
+                    color={type.color}
+                    className="shrink-0"
+                  />
+                  {type.label}
+                </div>
+                <div className="w-full bg-neutral-100 h-8 rounded-[3px] overflow-hidden relative">
+                  {type.value > 0 && (
+                    <div
+                      className="h-full flex items-center px-2 text-xs font-medium text-text-primary/80"
+                      style={{
+                        width: `${type.value}%`,
+                        backgroundColor: "var(--text-secondary)",
+                        opacity: 0.3,
+                      }}
+                    >
+                    </div>
+                  )}
+                  <span className="absolute inset-y-0 left-2 flex items-center text-xs font-semibold text-text-primary z-10">
+                    {type.value > 0 ? `${type.value}%` : ""}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </DashboardCard> */}
+      </div>
+
+      {/* 5. ROW 3: WORKLOAD & EPIC PROGRESS */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        
       </div>
     </div>
   );
